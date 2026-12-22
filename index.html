@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DeFiX</title>
+<script>
+  // Theme sofort setzen, damit nichts aufblitzt
+  document.documentElement.dataset.theme = localStorage.getItem("vd-theme") || "system";
+</script>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="DeFiX">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openai.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="ki.js"></script>
+<script src="lokal.js"></script>
+<style>
+  /* ============ Design-Tokens: DeFiX Glas ============
+     Schiefer und Türkis. Weicher Verlaufshintergrund, Glasflächen,
+     runde Pill-Reiter. Rot nur für Fehler, Grün für Korrekturen. */
+  @font-face { font-family: "Plex"; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Plex"; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Plex"; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Plex"; src: url("fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+
+  :root {
+    /* Hell: helles Mint mit türkisen Lichtflecken */
+    --bg: #e6efef;
+    --blob1: rgba(46, 196, 182, .55);
+    --blob2: rgba(64, 140, 170, .45);
+    --blob3: rgba(255, 255, 255, .9);
+    --nav-bg: rgba(255, 255, 255, .55);
+    --nav-ink: #1d2b31;
+    --nav-soft: #3d4f55;
+    --panel: rgba(255, 255, 255, .42);
+    --panel-line: rgba(255, 255, 255, .75);
+
+    --surface: rgba(255, 255, 255, .82);
+    --surface-2: rgba(38, 50, 56, .06);
+    --ink: #1d2b31;
+    --ink-soft: #3d4f55;
+    --ink-faint: #56686e;
+    --line: rgba(38, 50, 56, .10);
+    --primary: #263238;
+    --primary-hover: #36464d;
+    --on-primary: #ffffff;
+    --accent: #0d7a70;
+    --accent-2: #2ec4b6;
+    --accent-soft: rgba(46, 196, 182, .18);
+    --wrong: #c93030;
+    --wrong-soft: rgba(201, 48, 48, .10);
+    --right: #1d7a4c;
+    --right-soft: rgba(29, 122, 76, .12);
+    --chart: rgba(38, 50, 56, .22);
+    --chart-hover: #14998c;
+    --shadow: 0 12px 32px rgba(16, 48, 52, .10);
+
+    --btn: #0f7f75; --btn-hover: #0b6a62; --on-btn: #ffffff;
+    --card-line: rgba(255, 255, 255, .9); --raised: rgba(255, 255, 255, .85); --raised-hover: #ffffff;
+    --field: rgba(255, 255, 255, .9); --seg: rgba(255, 255, 255, .55); --seg-line: rgba(255, 255, 255, .8);
+    --track: rgba(38, 50, 56, .22); --toast: #263238;
+    color-scheme: light;
+
+    --font: "Plex", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --r-sm: 10px; --r-md: 14px; --r-lg: 22px; --r-xl: 28px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b161a; --blob1: rgba(46, 196, 182, .20); --blob2: rgba(43, 88, 118, .45); --blob3: rgba(20, 153, 140, .14);
+    --nav-bg: rgba(255, 255, 255, .05); --nav-ink: #e8f3f3; --nav-soft: #b3c7ca;
+    --panel: rgba(255, 255, 255, .035); --panel-line: rgba(255, 255, 255, .10);
+    --surface: rgba(255, 255, 255, .07); --surface-2: rgba(255, 255, 255, .09);
+    --ink: #e9f2f2; --ink-soft: #b7c9cc; --ink-faint: #9bb0b4; --line: rgba(255, 255, 255, .12);
+    --accent: #5fd9cc; --accent-soft: rgba(46, 196, 182, .18);
+    --wrong: #ff968e; --wrong-soft: rgba(255, 120, 110, .13); --right: #7fdba8; --right-soft: rgba(110, 215, 155, .13);
+    --chart: rgba(255, 255, 255, .28); --chart-hover: #5fd9cc; --shadow: 0 12px 32px rgba(0, 0, 0, .22);
+    --btn: #2ec4b6; --btn-hover: #4fd3c6; --on-btn: #06211f;
+    --card-line: rgba(255, 255, 255, .10); --raised: rgba(255, 255, 255, .12); --raised-hover: rgba(255, 255, 255, .20);
+    --field: rgba(255, 255, 255, .08); --seg: rgba(255, 255, 255, .06); --seg-line: rgba(255, 255, 255, .10);
+    --track: rgba(255, 255, 255, .24); --toast: #35484f; color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {
+    --bg: #0b161a; --blob1: rgba(46, 196, 182, .20); --blob2: rgba(43, 88, 118, .45); --blob3: rgba(20, 153, 140, .14);
+    --nav-bg: rgba(255, 255, 255, .05); --nav-ink: #e8f3f3; --nav-soft: #b3c7ca;
+    --panel: rgba(255, 255, 255, .035); --panel-line: rgba(255, 255, 255, .10);
+    --surface: rgba(255, 255, 255, .07); --surface-2: rgba(255, 255, 255, .09);
+    --ink: #e9f2f2; --ink-soft: #b7c9cc; --ink-faint: #9bb0b4; --line: rgba(255, 255, 255, .12);
+    --accent: #5fd9cc; --accent-soft: rgba(46, 196, 182, .18);
+    --wrong: #ff968e; --wrong-soft: rgba(255, 120, 110, .13); --right: #7fdba8; --right-soft: rgba(110, 215, 155, .13);
+    --chart: rgba(255, 255, 255, .28); --chart-hover: #5fd9cc; --shadow: 0 12px 32px rgba(0, 0, 0, .22);
+    --btn: #2ec4b6; --btn-hover: #4fd3c6; --on-btn: #06211f;
+    --card-line: rgba(255, 255, 255, .10); --raised: rgba(255, 255, 255, .12); --raised-hover: rgba(255, 255, 255, .20);
+    --field: rgba(255, 255, 255, .08); --seg: rgba(255, 255, 255, .06); --seg-line: rgba(255, 255, 255, .10);
+    --track: rgba(255, 255, 255, .24); --toast: #35484f; color-scheme: dark;
+    }
+  }
+
+  /* ============ Grundlayout ============ */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--ink); font: 15.5px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(900px 600px at 8% 12%, var(--blob2), transparent 60%),
+      radial-gradient(800px 700px at 85% 20%, var(--blob1), transparent 60%),
+      radial-gradient(900px 700px at 60% 110%, var(--blob3), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    display: grid; grid-template-columns: 236px 1fr; gap: 16px; padding: 16px;
+    height: 100vh; overflow: hidden;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.sm { width: 15px; height: 15px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  code { font-family: var(--mono); font-size: .9em; }
+
+  /* Seitenleiste: Glas */
+  nav {
+    background: var(--nav-bg); border: 1px solid var(--panel-line); border-radius: var(--r-lg);
+    backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
+    padding: var(--s5) var(--s3); display: flex; flex-direction: column; gap: 4px; color: var(--nav-ink);
+    min-height: 0; overflow-y: auto;
+  }
+  .marke { padding: 0 var(--s3) var(--s6); }
+  .wortmarke { position: relative; display: inline-block; font-weight: 700; font-size: 24px; letter-spacing: -0.03em; color: var(--nav-ink); padding-bottom: 8px; }
+  .wortmarke span { color: var(--accent-2); }
+  .wortmarke::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 62%; height: 4px; border-radius: 2px; transform: translateX(-50%); background: var(--accent-2); }
+  .nav-link {
+    display: flex; align-items: center; gap: var(--s3); min-height: 42px; padding: 0 var(--s3);
+    border-radius: var(--r-sm); color: var(--nav-soft); text-decoration: none; font-weight: 500;
+  }
+  .nav-link .kurz { display: none; }
+  .nav-link:hover { color: var(--nav-ink); background: rgba(255, 255, 255, .12); }
+  .nav-link[aria-current="page"] {
+    color: var(--on-btn); font-weight: 600; background: var(--btn);
+  }
+  .hilfe {
+    margin-top: auto; padding: var(--s3); border-radius: var(--r-md); background: rgba(255, 255, 255, .10);
+    border: 1px solid var(--panel-line); font-size: 12.5px; color: var(--nav-soft);
+    display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center;
+  }
+  .hilfe b { grid-column: 1 / -1; font-weight: 600; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--nav-soft); }
+  .hilfe .tasten { white-space: nowrap; }
+  kbd {
+    font: 500 11.5px var(--mono); color: var(--ink); background: var(--raised);
+    border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px;
+  }
+
+  /* Hauptfläche: große Glasplatte */
+  main {
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: var(--r-xl);
+    backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%);
+    overflow-y: auto; padding: var(--s6) var(--s6) 64px; min-width: 0; min-height: 0;
+  }
+  .seite { max-width: 880px; margin: 0 auto; }
+  .seite[hidden] { display: none; }
+  .seitenkopf { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s5); flex-wrap: wrap; }
+  h1 { font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -.02em; margin: 0 0 var(--s1); }
+  h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .unter { color: var(--ink-soft); margin: 0; }
+
+  /* Karten: weißes Glas */
+  .karte, .abschnitt, .fehler-uebersicht {
+    background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+  }
+  .karte + .karte, .karte + .block, .block + .karte, .block + .block { margin-top: var(--s4); }
+  .karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4) 0; flex-wrap: wrap; }
+  .karte-inhalt { padding: var(--s4) var(--s5) var(--s5); }
+  .abschnitt { padding: var(--s5); margin-top: var(--s4); }
+  .abschnitt-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); flex-wrap: wrap; }
+  .etikett { font-size: 12.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); }
+
+  /* Knöpfe: Pills */
+  .knopf {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+    min-height: 40px; padding: 0 var(--s5); border-radius: 999px; cursor: pointer;
+    font-weight: 500; font-size: 14.5px; border: 1px solid transparent; text-decoration: none;
+    background: var(--btn); color: var(--on-btn);
+  }
+  .knopf:hover { background: var(--btn-hover); }
+  .knopf:disabled { opacity: .5; cursor: default; }
+  .knopf.zweit { background: var(--raised); color: var(--ink); border-color: var(--line); }
+  .knopf.zweit:hover { background: var(--raised-hover); }
+  .knopf.leise { background: transparent; color: var(--ink-soft); padding: 0 var(--s3); }
+  .knopf.leise:hover { color: var(--ink); background: var(--surface-2); }
+  .knopf.klein { min-height: 34px; padding: 0 var(--s4); font-size: 13.5px; }
+  .knopf.leise.klein { padding: 0 var(--s3); }
+  .spinner { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; animation: drehen .8s linear infinite; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+
+  /* Reiter: Pill-Leiste wie „All / Sent / Scheduled“ */
+  .segmente {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px; flex-wrap: wrap;
+    background: var(--seg); border: 1px solid var(--seg-line);
+  }
+  .segmente label { position: relative; flex: 1; }
+  .segmente input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .segmente span {
+    display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--s4);
+    border-radius: 999px; color: var(--ink-soft); font-weight: 500; font-size: 14px; white-space: nowrap;
+  }
+  .segmente label:hover span { color: var(--ink); }
+  .segmente input:checked + span { background: var(--btn); color: var(--on-btn); }
+  .segmente input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  .modus-info { font-size: 13.5px; color: var(--ink-soft); margin: var(--s3) var(--s2) var(--s4); min-height: 20px; }
+
+  /* Editor */
+  .editor textarea {
+    display: block; width: 100%; min-height: 132px; max-height: 45vh; field-sizing: content; resize: vertical; border: 0; background: transparent;
+    padding: var(--s5); font-size: 16.5px; line-height: 1.65;
+  }
+  .editor textarea::placeholder { color: var(--ink-faint); }
+  .editor textarea:focus { outline: none; }
+  .editor:focus-within { border-color: var(--accent-2); }
+  .editor-fuss { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s5); border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .zaehler { font: 13px var(--mono); color: var(--ink-faint); margin-right: auto; }
+  .tipp { font-size: 13px; color: var(--ink-soft); }
+
+  /* Meldungen */
+  .meldung { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--wrong-soft); color: var(--wrong); font-size: 14.5px; margin-top: var(--s4); border: 1px solid rgba(201, 48, 48, .25); }
+  .meldung p { margin: 0; color: var(--ink); }
+  .laed { display: flex; align-items: center; gap: var(--s2); color: var(--ink-soft); font-size: 14px; margin-top: var(--s4); }
+
+  /* Ergebnis */
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+  .tab { border: 0; background: transparent; cursor: pointer; min-height: 32px; padding: 0 var(--s4); border-radius: 999px; color: var(--ink-soft); font-weight: 500; font-size: 13.5px; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--raised-hover); color: var(--ink); box-shadow: 0 2px 8px rgba(38, 50, 56, .12); }
+  .text-ausgabe { font-size: 16.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .text-ausgabe del { color: var(--wrong); text-decoration-thickness: 1.5px; }
+  .text-ausgabe ins { color: var(--right); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .aktionen { display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+  .chip { font-size: 12px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+  .chip.gut { color: var(--right); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+
+  /* ============ Fehlerliste ============ */
+  .fehler-uebersicht { margin-top: var(--s4); padding: var(--s4) var(--s5) var(--s3); }
+  .fehler-uebersicht .zeile-kopf { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s2); }
+  .fehler-uebersicht .zeile-kopf h2 { font-size: 18px; }
+  .fehler-uebersicht .zeile-kopf .unter { font-size: 14px; }
+  .gruppe { border-top: 1px solid var(--line); padding: var(--s3) 0 var(--s2); }
+  .gruppe-kopf { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s1); }
+  .gruppe-kopf .anzahl { font: 600 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; }
+  .eintrag { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); padding: var(--s2) 0; align-items: baseline; }
+  .eintrag .regel { grid-column: 1 / -1; }
+  .eintrag .rechts { display: flex; align-items: baseline; gap: var(--s3); font-size: 12.5px; color: var(--ink-faint); }
+  .paar { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; font-size: 16px; min-width: 0; }
+  .paar s { color: var(--wrong); text-decoration-thickness: 1.5px; }
+  .paar .pfeil { color: var(--ink-faint); align-self: center; display: inline-flex; }
+  .paar ins { text-decoration: none; color: var(--right); font-weight: 600; }
+  .regel { color: var(--ink-soft); font-size: 14px; margin: 0; }
+  details.stil { border-top: 1px solid var(--line); padding: var(--s3) 0; }
+  details.stil summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: var(--s2); color: var(--ink-soft); }
+  details.stil summary::-webkit-details-marker { display: none; }
+  details.stil summary::before { content: "+"; font-family: var(--mono); width: 18px; color: var(--accent); }
+  details.stil[open] summary::before { content: "−"; }
+  details.stil summary:hover { color: var(--ink); }
+
+  .leer-zustand { text-align: center; padding: var(--s7) var(--s5); color: var(--ink-soft); }
+  .leer-zustand .ic { width: 32px; height: 32px; color: var(--accent); stroke-width: 1.5; margin-bottom: var(--s3); }
+  .leer-zustand h2 { color: var(--ink); margin-bottom: var(--s2); font-size: 17px; }
+  .leer-zustand p { margin: 0 auto var(--s4); max-width: 44ch; }
+
+  /* ============ Meine Fehler: große Zahlen ============ */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+  .kpi { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: var(--s4) var(--s5); }
+  .kpi .wert { font: 300 44px/1.1 var(--font); letter-spacing: -.03em; }
+  .kpi .name { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+  .einsicht { font-size: 17px; line-height: 1.5; margin: var(--s5) var(--s2) 0; }
+  .einsicht b { color: var(--accent); font-weight: 600; }
+  .zwei-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .zwei-spalten > .abschnitt { margin-top: var(--s4); }
+
+  .diagramm { position: relative; }
+  .diagramm svg { display: block; width: 100%; height: 150px; overflow: visible; }
+  .diagramm .achse { font-size: 10.5px; fill: var(--ink-faint); font-family: var(--mono); }
+  .diagramm .gitter { stroke: var(--line); stroke-width: 1; }
+  .diagramm .balken { fill: var(--chart); }
+  .diagramm .treffer { fill: transparent; cursor: default; }
+  .diagramm .treffer:hover + .balken, .diagramm .balken.aktiv { fill: var(--chart-hover); }
+  .tooltip { position: absolute; pointer-events: none; background: var(--toast); color: #fff; font-size: 12px; line-height: 1.4; padding: 4px 10px; border-radius: 999px; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; }
+  .tooltip.sichtbar { opacity: 1; }
+
+  .kat { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(0, 150px) 1fr 32px; gap: var(--s3); align-items: center; min-height: 36px; padding: 0 var(--s2); border-radius: var(--r-sm); }
+  .kat:hover { background: var(--surface-2); }
+  .kat[aria-pressed="true"] { background: var(--accent-soft); }
+  .kat[aria-pressed="true"] .name { color: var(--ink); font-weight: 600; }
+  .kat:focus-visible { outline: 2px solid var(--accent-2); }
+  .kat .name { font-size: 14px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent-2); }
+  .kat .zahl { text-align: right; font: 12.5px var(--mono); color: var(--ink-soft); }
+
+  .wied-zeile { display: flex; align-items: baseline; gap: var(--s3); padding: var(--s2) 0; border-top: 1px solid var(--line); }
+  .wied-zeile:first-child { border-top: 0; padding-top: 0; }
+  .wied-zeile .paar { font-size: 15px; flex: 1; min-width: 0; }
+  .anzahl-badge { font: 600 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+
+  .suche { position: relative; flex: 1; max-width: 260px; }
+  .suche .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); }
+  .feld { width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); padding: 0 var(--s4); }
+  .suche .feld { padding-left: 36px; }
+  .feld:focus { outline: none; border-color: var(--accent-2); }
+  select.feld { appearance: auto; cursor: pointer; }
+  .tag-kopf { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); padding: var(--s4) 0 var(--s1); }
+  .tag-kopf:first-child { padding-top: 0; }
+  .liste .eintrag { border-top: 1px solid var(--line); }
+  .liste .tag-kopf + .eintrag { border-top: 0; }
+  @media (hover: hover) {
+    .liste .eintrag .knopf { opacity: 0; }
+    .liste .eintrag:hover .knopf, .liste .eintrag .knopf:focus-visible { opacity: 1; }
+  }
+
+  /* ============ Heute ============ */
+  .gruss { font-size: 15px; color: var(--ink-soft); margin: 0 0 var(--s1); }
+  .kpi .zusatz { display: inline-block; margin-left: 6px; font: 600 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  #heuteKpis { grid-template-columns: repeat(3, 1fr); }
+  .dran { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; padding: var(--s5); margin-bottom: var(--s3); border-radius: var(--r-lg); background: var(--accent-soft); border: 1px solid var(--card-line); }
+  .dran h2 { font-size: 20px; font-weight: 600; }
+  .dran p { margin: 2px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+  .woche-vergleich { font-size: 16px; margin: 0 0 var(--s4); }
+  .woche-vergleich b { font-weight: 600; }
+  .woche-vergleich .besser { color: var(--right); font-weight: 600; }
+  .woche-vergleich .schlechter { color: var(--wrong); font-weight: 600; }
+
+  /* Erklärung zu einem Fehler */
+  .erklaer-knopf { all: unset; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap; }
+  .erklaer-knopf:hover { background: rgba(46, 196, 182, .3); }
+  .erklaer-knopf:focus-visible { outline: 2px solid var(--accent-2); }
+  .erklaerung { grid-column: 1 / -1; margin-top: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: rgba(46, 196, 182, .10); border: 1px solid rgba(46, 196, 182, .25); font-size: 14.5px; }
+  .erklaerung p { margin: 0 0 var(--s2); }
+  .erklaerung ul { margin: 0 0 var(--s2); padding-left: 20px; }
+  .erklaerung .merksatz { font-weight: 600; }
+  .erklaerung .zeile { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s2); }
+
+  textarea.feld { border-radius: var(--r-md); padding: var(--s3); min-height: 110px; resize: vertical; line-height: 1.5; }
+  .kosten-wert { font: 300 30px/1.1 var(--font); }
+
+  /* ============ Üben ============ */
+  .ueben-karte { max-width: 620px; margin: 0 auto; }
+  .fortschritt { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .fortschritt span { display: block; height: 100%; border-radius: 3px; background: var(--accent-2); transition: width .2s; }
+  .quiz-kopf { display: flex; justify-content: space-between; align-items: center; font: 12.5px var(--mono); color: var(--ink-soft); margin-bottom: var(--s3); }
+  .frage-label { font-size: 13.5px; color: var(--ink-soft); margin: var(--s5) 0 var(--s2); }
+  .falsch-gross { font-size: 24px; font-weight: 500; line-height: 1.35; color: var(--wrong); text-decoration: line-through; text-decoration-thickness: 1.5px; overflow-wrap: anywhere; }
+  .antwort { width: 100%; min-height: 50px; font-size: 18px; margin-top: var(--s5); }
+  .hinweis-box { margin-top: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--accent-soft); color: var(--ink); font-size: 14px; display: flex; gap: var(--s2); }
+  .feedback { margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-md); }
+  .feedback.gut { background: var(--right-soft); }
+  .feedback.schlecht { background: var(--wrong-soft); }
+  .feedback .titel { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+  .feedback.gut .titel { color: var(--right); }
+  .feedback.schlecht .titel { color: var(--wrong); }
+  .feedback p { margin: var(--s2) 0 0; }
+  .quiz-aktionen { display: flex; gap: var(--s2); margin-top: var(--s5); flex-wrap: wrap; }
+  .quiz-aktionen .knopf:last-child { margin-left: auto; }
+  .ergebnis-zahl { font: 300 60px/1 var(--font); letter-spacing: -.03em; }
+  .optionen { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); margin: var(--s5) 0; }
+  .optionen label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--ink-soft); }
+
+  /* ============ Einstellungen ============ */
+  .einstellung { display: grid; grid-template-columns: 1fr minmax(200px, 300px); gap: var(--s4); align-items: center; padding: var(--s4) 0; border-top: 1px solid var(--line); }
+  .einstellung:first-child { border-top: 0; padding-top: 0; }
+  .einstellung .titel { font-weight: 500; }
+  .einstellung .beschreibung { font-size: 13.5px; color: var(--ink-soft); }
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 14px; }
+  .status-badge.gut { color: var(--right); }
+  .status-badge.schlecht { color: var(--wrong); }
+  .hotkey-liste { display: grid; grid-template-columns: auto 1fr; gap: var(--s3) var(--s5); align-items: center; font-size: 14.5px; }
+  .schalter { justify-self: start; position: relative; width: 44px; height: 26px; }
+  .schalter input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .schalter span { position: absolute; inset: 0; border-radius: 13px; background: var(--track); transition: background-color .15s; }
+  .schalter span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s; }
+  .schalter input:checked + span { background: var(--btn); }
+  .schalter input:checked + span::after { transform: translateX(18px); }
+  .schalter input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+  .toast { position: fixed; width: max-content; max-width: calc(100vw - 32px); left: 50%; bottom: 28px; transform: translateX(-50%); opacity: 0; pointer-events: none; background: var(--toast); color: #fff; padding: 10px var(--s5); border-radius: 999px; font-size: 14px; display: flex; align-items: center; gap: var(--s2); transition: opacity .15s; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .toast.sichtbar { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
+  /* ============ Schmale Fenster / Smartphone ============ */
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .zwei-spalten { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; padding: 0; gap: 0; height: auto; min-height: 100dvh; align-content: start; overflow: visible; }
+    nav { position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 5; flex-direction: row; justify-content: space-around; padding: 4px; border-radius: 999px; }
+    .marke, .hilfe { display: none; }
+    .nav-link { flex-direction: column; gap: 2px; min-height: 52px; justify-content: center; font-size: 11px; padding: 0 var(--s2); flex: 1; border-radius: 999px; }
+    main { min-height: 100dvh; border-radius: 0; border: 0; padding: var(--s5) var(--s4) 110px; overflow: visible; }
+    h1 { font-size: 26px; }
+    .einstellung { grid-template-columns: 1fr; }
+    .tipp { display: none; }
+    .toast { bottom: 100px; }
+    nav { background: color-mix(in srgb, var(--bg) 88%, transparent); bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .nav-link .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .nav-link .kurz { display: inline; }
+    .seitenkopf { margin-bottom: var(--s4); }
+    #heute .seitenkopf .knopf, a[href="/api/export.csv"], .nur-pc { display: none !important; }
+    /* Modi: eine Zeile zum Wischen */
+    #modi { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--s4)); border-radius: 999px 0 0 999px; border-right: 0; }
+    #modi::-webkit-scrollbar { display: none; }
+    #modi label { flex: none; }
+    #modi span, .knopf { min-height: 44px; }
+    .editor-fuss { padding: var(--s3); }
+    .editor-fuss .zaehler { padding-left: var(--s3); }
+    #pruefenKnopf { flex: 1 0 100%; min-height: 48px; font-size: 16px; }
+    .karte-kopf .tabs, .karte-kopf .aktionen { width: 100%; }
+    .karte-kopf .tab { flex: 1; min-height: 40px; }
+    #kopieren { flex: 1; order: -1; }
+    #vorlesen span { display: none; }
+    #vorlesen { min-width: 44px; }
+    input.feld, select.feld, textarea { font-size: 16px; }   /* sonst zoomt das iPhone beim Tippen */
+    #heuteKpis { gap: var(--s2); }
+    #heuteKpis .kpi { padding: var(--s3); }
+    #heuteKpis .wert { font-size: 32px; }
+    .dran .knopf, #uebStarten { width: 100%; }
+    #uebenStart .karte-inhalt, #uebenQuiz .karte-inhalt { padding: var(--s5) !important; }
+    .optionen { grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  }
+  .nur-pc, .hilfe, .tipp { display: none !important; }
+  main { padding-top: max(var(--s5), env(safe-area-inset-top)); }
+  .editor-fuss .zaehler { display: none; }
+  #einfuegen { margin-right: auto; }
+  .editor-fuss .knopf.klein { padding: 0 var(--s3); }
+</style>
+</head>
+<body>
+
+<!-- Icons (Lucide, ISC-Lizenz) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
+
+<nav aria-label="Hauptmenü">
+  <div class="marke"><span class="wortmarke" aria-label="DeFiX">DeF<span>i</span>X</span></div>
+  <a class="nav-link" href="#heute" data-seite="heute"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Heute</a>
+  <a class="nav-link" href="#pruefen" data-seite="pruefen"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Prüfen</a>
+  <a class="nav-link" href="#fehler" data-seite="fehler"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="lang">Meine Fehler</span><span class="kurz" aria-hidden="true">Fehler</span></a>
+  <a class="nav-link" href="#ueben" data-seite="ueben"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>Üben</a>
+  <a class="nav-link" href="#einstellungen" data-seite="einstellungen"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Mehr</span></a>
+  <div class="hilfe">
+    <b>In jedem Programm</b>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>G</kbd></span><span>korrigieren</span>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>R</kbd></span><span>umschreiben</span>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>L</kbd></span><span>locker</span>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>T</kbd></span><span>übersetzen</span>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>S</kbd></span><span>vorlesen</span>
+    <span class="tasten"><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>D</kbd></span><span>Fenster</span>
+  </div>
+</nav>
+
+<main>
+  <!-- ================= HEUTE ================= -->
+  <section class="seite" id="heute" aria-labelledby="t-heute" hidden>
+    <div class="seitenkopf">
+      <div>
+        <p class="gruss" id="gruss">Guten Tag</p>
+        <h1 id="t-heute">Dein Deutsch heute</h1>
+      </div>
+      <a class="knopf zweit" href="#pruefen"><svg class="ic sm" aria-hidden="true"><use href="#i-pen"/></svg>Text prüfen</a>
+    </div>
+    <div class="dran" id="dran" hidden>
+      <div><h2 id="dranTitel"></h2><p>Kurz wiederholen, damit sie sitzen.</p></div>
+      <button class="knopf" id="dranUeben" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-play"/></svg>Jetzt üben</button>
+    </div>
+    <div class="kpis" id="heuteKpis"></div>
+
+    <div class="zwei-spalten">
+      <div class="abschnitt">
+        <div class="abschnitt-kopf"><span class="etikett">Diese Woche</span></div>
+        <p class="woche-vergleich" id="wocheVergleich"></p>
+        <div id="wocheArten"></div>
+      </div>
+      <div class="abschnitt">
+        <div class="abschnitt-kopf"><span class="etikett">Deine Fehler der Woche</span><button class="knopf zweit klein" id="wocheUeben" hidden><svg class="ic sm" aria-hidden="true"><use href="#i-play"/></svg>Diese üben</button></div>
+        <div class="liste" id="wocheFehler"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRÜFEN ================= -->
+  <section class="seite" id="pruefen" aria-labelledby="t-pruefen">
+    <div class="seitenkopf">
+      <div>
+        <h1 id="t-pruefen">Text prüfen</h1>
+        <p class="unter">Fehler werden erklärt und automatisch in „Meine Fehler“ gesammelt.</p>
+      </div>
+    </div>
+
+    <div class="segmente" role="radiogroup" aria-label="Modus" id="modi">
+      <label><input type="radio" name="modus" value="grammar" checked><span>Korrigieren</span></label>
+      <label><input type="radio" name="modus" value="rewrite"><span>Umschreiben</span></label>
+      <label><input type="radio" name="modus" value="formell"><span>Formell</span></label>
+      <label><input type="radio" name="modus" value="kurz"><span>Kürzer</span></label>
+      <label><input type="radio" name="modus" value="locker"><span>Locker</span></label>
+      <label><input type="radio" name="modus" value="uebersetzen"><span>Übersetzen</span></label>
+    </div>
+    <p class="modus-info" id="modusInfo"></p>
+
+    <div class="karte editor">
+      <label for="eingabe" class="sr">Dein Text</label>
+      <textarea id="eingabe" placeholder="Text hier einfügen, z. B.: Ich habe der Drucker gestern neu gestartet, aber es funktioniert immer noch nicht." spellcheck="false"></textarea>
+      <div class="editor-fuss">
+        <span class="zaehler" id="zaehler" aria-live="polite">0 Wörter</span>
+        <span class="tipp"><kbd>Strg</kbd>+<kbd>Enter</kbd></span>
+        <button class="knopf zweit klein" id="einfuegen" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg>Einfügen</button>
+        <button class="knopf leise klein" id="leeren" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg>Leeren</button>
+        <button class="knopf" id="pruefenKnopf" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Prüfen</span></button>
+      </div>
+    </div>
+
+    <div class="meldung" id="meldung" role="alert" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><p id="meldungText"></p>
+    </div>
+
+    <div id="ladeBereich" class="laed" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="ladeText">Wird geprüft …</span></div>
+
+    <div id="ergebnisBereich" hidden>
+      <div class="karte" style="margin-top:var(--s4)">
+        <div class="karte-kopf">
+          <div class="tabs" role="tablist" aria-label="Ansicht">
+            <button class="tab" role="tab" id="tabErgebnis" aria-selected="true" aria-controls="ergebnis">Ergebnis</button>
+            <button class="tab" role="tab" id="tabAenderungen" aria-selected="false" aria-controls="ergebnis">Änderungen</button>
+          </div>
+          <div class="aktionen">
+            <button class="knopf leise klein" id="vorlesen" type="button" title="Ergebnis vorlesen"><svg class="ic sm" aria-hidden="true"><use href="#i-volume"/></svg><span>Vorlesen</span></button>
+            <button class="knopf zweit klein" id="uebernehmen" type="button" title="Ergebnis in das Eingabefeld übernehmen"><svg class="ic sm" aria-hidden="true"><use href="#i-undo"/></svg>Übernehmen</button>
+            <button class="knopf klein" id="kopieren" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopieren</span></button>
+          </div>
+        </div>
+        <div class="karte-inhalt"><div class="text-ausgabe" id="ergebnis" role="tabpanel" tabindex="0"></div></div>
+      </div>
+
+      <div class="fehler-uebersicht" id="fehlerUebersicht" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= MEINE FEHLER ================= -->
+  <section class="seite" id="fehler" aria-labelledby="t-fehler" hidden>
+    <div class="seitenkopf">
+      <div>
+        <h1 id="t-fehler">Meine Fehler</h1>
+        <p class="unter">Was dir am häufigsten passiert, und wie sich das entwickelt.</p>
+      </div>
+    </div>
+
+    <div id="fehlerLeer" class="karte" hidden>
+      <div class="leer-zustand">
+        <svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>
+        <h2>Noch keine Fehler gesammelt</h2>
+        <p>Prüfe einen Text unter „Prüfen“. Deine Fehler erscheinen dann hier.</p>
+        <a class="knopf" href="#pruefen">Ersten Text prüfen</a>
+      </div>
+    </div>
+
+    <div id="fehlerInhalt">
+      <div class="kpis" id="kpis"></div>
+      <p class="einsicht" id="einsicht"></p>
+
+      <div class="abschnitt">
+        <div class="abschnitt-kopf"><span class="etikett">Fehler pro Tag · letzte 30 Tage</span></div>
+        <div class="diagramm" id="diagramm"></div>
+      </div>
+
+      <div class="zwei-spalten">
+        <div class="abschnitt">
+          <div class="abschnitt-kopf"><span class="etikett">Fehlerarten</span><span class="unter" style="font-size:12.5px">Klicken zum Filtern</span></div>
+          <div id="kategorien"></div>
+        </div>
+        <div class="abschnitt" id="wiederholtKarte">
+          <div class="abschnitt-kopf"><span class="etikett">Fehler, die du wiederholst</span></div>
+          <div id="wiederholt"></div>
+        </div>
+      </div>
+
+      <div class="abschnitt">
+        <div class="seitenkopf" style="margin-bottom:var(--s4);align-items:center">
+          <span class="etikett" id="letzteTitel">Letzte Fehler</span>
+          <div style="display:flex;gap:var(--s2);align-items:center;flex:1;justify-content:flex-end;flex-wrap:wrap">
+            <button class="knopf leise klein" id="alleZeigen" hidden>Filter aufheben</button>
+            <div class="suche"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><label for="suche" class="sr">Fehler durchsuchen</label><input class="feld" id="suche" type="search" placeholder="Suchen …"></div>
+          </div>
+        </div>
+        <div class="liste" id="letzte"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ÜBEN ================= -->
+  <section class="seite" id="ueben" aria-labelledby="t-ueben" hidden>
+    <div class="seitenkopf">
+      <div>
+        <h1 id="t-ueben">Üben</h1>
+        <p class="unter">Trainiere genau die Fehler, die du selbst gemacht hast.</p>
+      </div>
+    </div>
+
+    <!-- Start -->
+    <div class="karte ueben-karte" id="uebenStart">
+      <div class="karte-inhalt" style="padding:var(--s6)">
+        <h2 style="font-size:20px" id="uebTitel">Bereit?</h2>
+        <p class="unter" style="margin-top:var(--s2)">Du siehst eine falsche Stelle aus deinen Texten und schreibst sie richtig.</p>
+        <div class="optionen">
+          <label>Anzahl
+            <select class="feld" id="uebAnzahl"><option selected>5</option><option>10</option><option>20</option></select>
+          </label>
+          <label>Fehlerart
+            <select class="feld" id="uebKategorie"><option value="">Alle Fehlerarten</option></select>
+          </label>
+        </div>
+        <button class="knopf akzent" id="uebStarten"><svg class="ic sm" aria-hidden="true"><use href="#i-play"/></svg>Übung starten</button>
+        <p class="unter" id="uebStartInfo" style="margin-top:var(--s3);font-size:14px"></p>
+      </div>
+    </div>
+
+    <!-- Frage -->
+    <div class="karte ueben-karte" id="uebenQuiz" hidden>
+      <div class="karte-inhalt" style="padding:var(--s6)">
+        <div class="quiz-kopf"><span id="quizPos">1 von 10</span><span class="chip" id="quizKat"></span></div>
+        <div class="fortschritt" aria-hidden="true"><span id="quizBalken" style="width:0"></span></div>
+        <p class="frage-label">Wie ist es richtig?</p>
+        <div class="falsch-gross" id="quizFalsch"></div>
+        <label for="quizAntwort" class="sr">Deine Antwort</label>
+        <input class="feld antwort" id="quizAntwort" autocomplete="off" spellcheck="false" placeholder="Richtige Form eingeben">
+        <div class="hinweis-box" id="quizHinweis" hidden><svg class="ic sm" aria-hidden="true" style="margin-top:3px"><use href="#i-bulb"/></svg><span id="quizHinweisText"></span></div>
+        <div class="feedback" id="quizFeedback" role="status" hidden></div>
+        <div class="quiz-aktionen">
+          <button class="knopf leise" id="quizHinweisKnopf"><svg class="ic sm" aria-hidden="true"><use href="#i-bulb"/></svg>Hinweis</button>
+          <button class="knopf leise" id="quizWeissNicht">Weiß ich nicht</button>
+          <button class="knopf" id="quizPruefen">Prüfen<svg class="ic sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ende -->
+    <div class="karte ueben-karte" id="uebenEnde" hidden>
+      <div class="karte-inhalt" style="padding:var(--s6);text-align:center">
+        <div class="ergebnis-zahl" id="endeZahl">8/10</div>
+        <p class="einsicht" id="endeText" style="margin-top:var(--s3)"></p>
+        <div id="endeListe" class="liste" style="text-align:left;margin-top:var(--s5)"></div>
+        <div style="display:flex;gap:var(--s2);justify-content:center;margin-top:var(--s5);flex-wrap:wrap">
+          <button class="knopf zweit" id="endeZurueck">Andere Auswahl</button>
+          <button class="knopf akzent" id="endeNochmal"><svg class="ic sm" aria-hidden="true"><use href="#i-rotate"/></svg>Noch eine Runde</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="karte ueben-karte" id="uebenLeer" hidden>
+      <div class="leer-zustand">
+        <svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>
+        <h2>Noch nichts zum Üben</h2>
+        <p>Sobald du Texte prüfst und dabei Fehler gefunden werden, kannst du sie hier trainieren.</p>
+        <a class="knopf" href="#pruefen">Text prüfen</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EINSTELLUNGEN ================= -->
+  <section class="seite" id="einstellungen" aria-labelledby="t-einst" hidden>
+    <div class="seitenkopf">
+      <div>
+        <h1 id="t-einst">Einstellungen</h1>
+        <p class="unter">Alles bleibt auf diesem Gerät.</p>
+      </div>
+    </div>
+
+    <div class="karte">
+      <div class="karte-inhalt" style="padding-top:var(--s5)">
+        <div class="einstellung">
+          <div><label class="titel" for="apiKey">OpenAI-API-Key</label><div class="beschreibung">Bleibt nur auf diesem iPhone und wird nur an OpenAI geschickt. Nimm einen eigenen Key fürs Handy und setz bei OpenAI ein Monatslimit.</div><div id="keyStatus" class="status-badge"></div></div>
+          <div><input class="feld" id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-…"><button class="knopf leise klein" id="keyWeg" type="button">Key löschen</button></div>
+        </div>
+        <div class="einstellung">
+          <div><div class="titel">Darstellung</div><div class="beschreibung">Hell, dunkel oder wie dein iPhone.</div></div>
+          <div class="segmente" role="radiogroup" aria-label="Darstellung" id="themaWahl">
+            <label><input type="radio" name="thema" value="system"><span>System</span></label>
+            <label><input type="radio" name="thema" value="light"><span>Hell</span></label>
+            <label><input type="radio" name="thema" value="dark"><span>Dunkel</span></label>
+          </div>
+        </div>
+        <div class="einstellung">
+          <div><label class="titel" for="modell">KI-Modell</label><div class="beschreibung">„mini“ ist schnell und günstig, die großen Modelle sind gründlicher.</div></div>
+          <div>
+            <select class="feld" id="modell"></select>
+            <input class="feld" id="modellEigen" placeholder="Modellname, z. B. gpt-4.1-nano" style="margin-top:var(--s2)" hidden>
+          </div>
+        </div>
+        <div class="einstellung">
+          <div><label class="titel" for="grossKlein">Groß-/Kleinschreibung ignorieren</label><div class="beschreibung">Wird im Text still korrigiert, aber nicht als Fehler angezeigt, gezählt oder geübt.</div></div>
+          <label class="schalter"><input type="checkbox" id="grossKlein"><span></span></label>
+        </div>
+        <div class="einstellung nur-pc">
+          <div><label class="titel" for="standardModus">Modus für <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd></label><div class="beschreibung">Was der Haupt-Hotkey mit markiertem Text macht.</div></div>
+          <select class="feld" id="standardModus">
+            <option value="grammar">Korrigieren</option>
+            <option value="rewrite">Umschreiben</option>
+            <option value="formell">Formell</option>
+            <option value="kurz">Kürzer</option>
+            <option value="locker">Locker</option>
+          </select>
+        </div>
+        <div class="einstellung">
+          <div><label class="titel" for="woerterbuch">Eigenes Wörterbuch</label><div class="beschreibung">Ein Wort pro Zeile, z. B. PRTG, FortiGate, Namen. Wird nie als Fehler markiert oder geändert.</div></div>
+          <textarea class="feld" id="woerterbuch" spellcheck="false" placeholder="PRTG&#10;FortiGate&#10;Gütersloh"></textarea>
+        </div>
+        <div class="einstellung nur-pc">
+          <div><label class="titel" for="datenOrdner">Speicherort deiner Fehler</label><div class="beschreibung">Leer = Programmordner. Für beide PCs denselben Ordner wählen, z. B. in OneDrive. Liegt dort schon eine Datenbank, wird sie benutzt. DeFiX nur auf einem PC gleichzeitig offen haben.</div><div class="beschreibung" id="datenPfad" style="margin-top:4px;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere"></div></div>
+          <input class="feld" id="datenOrdner" spellcheck="false" placeholder="z. B. C:\Users\Name\OneDrive\DeFiX">
+        </div>
+        <div class="einstellung">
+          <div><div class="titel">Kosten diesen Monat</div><div class="beschreibung">Schätzung nach OpenAI-Listenpreisen, in US-Dollar. Genaue Zahlen: platform.openai.com.</div></div>
+          <div><div class="kosten-wert" id="kostenWert">–</div><div class="beschreibung" id="kostenInfo"></div></div>
+        </div>
+        <div class="einstellung">
+          <div><div class="titel">Sicherung</div><div class="beschreibung">Deine Fehler liegen nur auf diesem Gerät. Löschst du die App, sind sie weg. Speichere ab und zu eine Sicherung in „Dateien“. Der API-Key ist nicht dabei.</div></div>
+          <div>
+            <div style="display:flex;gap:var(--s2);flex-wrap:wrap"><button class="knopf zweit" id="sichern" type="button">Sichern</button><label class="knopf zweit" tabindex="0">Einspielen<input type="file" id="einspielen" accept=".json,application/json" class="sr"></label></div>
+            <div id="einspielFrage" hidden style="margin-top:var(--s3)"><p id="einspielText" style="margin:0 0 var(--s2)"></p><button class="knopf klein" id="einspielJa" type="button">Einspielen</button> <button class="knopf leise klein" id="einspielNein" type="button">Abbrechen</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:var(--s4)">
+      <button class="knopf" id="speichern"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg>Speichern</button>
+    </div>
+
+    <div class="abschnitt nur-pc">
+      <div class="abschnitt-kopf"><span class="etikett">Hotkeys</span></div>
+      <div>
+        <div class="hotkey-liste">
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd></span><span>Markierten Text korrigieren (Modus oben einstellbar)</span>
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></span><span>Markierten Text professionell umschreiben</span>
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd></span><span>Markierten Text locker formulieren (für Kollegen)</span>
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></span><span>Markierten Text übersetzen (Deutsch ↔ Englisch, andere Sprachen → Deutsch)</span>
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></span><span>Markierten Text vorlesen (ohne Markierung: stoppen)</span>
+          <span><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></span><span>Dieses Fenster öffnen</span>
+          <span><kbd>Strg</kbd>+<kbd>Enter</kbd></span><span>Im Fenster: Text prüfen</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MODI = {
+  grammar: { name: "Korrigieren", info: "Nur Grammatik, Rechtschreibung und Zeichensetzung. Dein Stil bleibt.", laeuft: "Wird korrigiert …" },
+  rewrite: { name: "Umschreiben", info: "Klarer, professioneller und natürlicher formuliert.", laeuft: "Wird umgeschrieben …" },
+  formell: { name: "Formell", info: "Höflich und förmlich, passend für geschäftliche E-Mails (Sie-Form).", laeuft: "Wird formuliert …" },
+  kurz:    { name: "Kürzer", info: "Kürzer und direkter, ohne Füllwörter. Alle wichtigen Infos bleiben.", laeuft: "Wird gekürzt …" },
+  locker:  { name: "Locker", info: "Locker und freundlich, wie eine Nachricht an Kollegen. Fehler werden mit korrigiert.", laeuft: "Wird lockerer formuliert …" },
+  uebersetzen: { name: "Übersetzen", info: "Deutsch → Englisch, andere Sprachen → Deutsch. Hier werden keine Fehler gesammelt.", laeuft: "Wird übersetzt …" },
+};
+
+// Einstellungen vom Server (u. a. ob Groß-/Kleinschreibung ignoriert wird)
+let EINST = { gross_klein_ignorieren: true };
+const GROSS_KLEIN = "Groß-/Kleinschreibung";
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function icon(name, cls = "ic sm") {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  u.setAttribute("href", "#i-" + name); s.append(u);
+  return s;
+}
+let toastTimer;
+function toast(text) {
+  const t = $("toast");
+  t.replaceChildren(icon("check"), text);
+  t.classList.add("sichtbar");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("sichtbar"), 2200);
+}
+async function api(url, opt) {
+  if (window.DEFIX_LOKAL) return window.DEFIX_LOKAL(url, opt);   // iPhone-Web-App ohne Server (web/)
+  const r = await fetch(url, opt);
+  let d = {};
+  try { d = await r.json(); } catch { /* leer */ }
+  if (!r.ok) throw new Error(d.error || "Der lokale Server antwortet nicht richtig.");
+  return d;
+}
+function paar(f) {
+  const p = el("div", "paar");
+  const pf = el("span", "pfeil"); pf.append(icon("arrow"));
+  p.append(el("s", "", f.falsch), pf, el("ins", "", f.richtig));
+  return p;
+}
+// Eine Fehlerzeile: „falsch → richtig“, rechts optionale Infos, darunter die Regel
+function eintrag(f, rechts) {
+  const e = el("div", "eintrag");
+  const r = el("div", "rechts");
+  if (rechts) r.append(...rechts);
+  if (f.kategorie !== "Stil") r.append(erklaerKnopf(f, e));
+  e.append(paar(f), r, el("p", "regel", f.regel));
+  return e;
+}
+
+/* ===== Fehler genauer erklären: lädt einmal von der KI, danach aus dem Speicher ===== */
+function erklaerKnopf(f, zeile) {
+  const k = el("button", "erklaer-knopf", "Erklären");
+  k.type = "button";
+  k.setAttribute("aria-expanded", "false");
+  let box = null;
+  k.addEventListener("click", async () => {
+    if (box) { box.remove(); box = null; k.textContent = "Erklären"; k.setAttribute("aria-expanded", "false"); return; }
+    box = el("div", "erklaerung"); box.setAttribute("role", "region"); box.setAttribute("aria-live", "polite");
+    box.append(el("p", "", "Einen Moment …"));
+    zeile.append(box);
+    k.textContent = "Schließen"; k.setAttribute("aria-expanded", "true");
+    try {
+      const d = await api("/api/erklaeren", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ falsch: f.falsch, richtig: f.richtig, kategorie: f.kategorie, regel: f.regel }),
+      });
+      if (!box) return;
+      const ul = el("ul"); (d.beispiele || []).forEach((b) => ul.append(el("li", "", b)));
+      const zeileK = el("div", "zeile");
+      const ueben = el("button", "knopf akzent klein"); ueben.type = "button";
+      ueben.append(icon("play"), "Das üben");
+      ueben.addEventListener("click", () => uebenMit([f]));
+      const lesen = el("button", "knopf leise klein"); lesen.type = "button";
+      lesen.append(icon("volume"), "Beispiele vorlesen");
+      lesen.addEventListener("click", () => vorlesen((d.beispiele || []).join(" ")));
+      zeileK.append(ueben, lesen);
+      if (!/\s/.test(f.falsch.trim())) {
+        const wb = el("button", "knopf leise klein"); wb.type = "button";
+        wb.append(icon("book"), "Kein Fehler – ins Wörterbuch");
+        wb.addEventListener("click", async () => {
+          try { await api("/api/woerterbuch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wort: f.falsch }) });
+            toast(`„${f.falsch}“ steht jetzt im Wörterbuch`); wb.disabled = true; }
+          catch (e) { toast(e.message); }
+        });
+        zeileK.append(wb);
+      }
+      const merk = el("p", "merksatz", d.merksatz || "");
+      box.replaceChildren(el("p", "", d.erklaerung || ""), ul, merk, zeileK);
+    } catch (e) {
+      if (box) box.replaceChildren(el("p", "", e.message));
+    }
+  });
+  return k;
+}
+
+/* ===== Vorlesen im Fenster (Windows-Stimme über den Browser) ===== */
+function vorlesen(text, lang = "de-DE") {
+  if (!("speechSynthesis" in window) || !text) { toast("Vorlesen ist hier nicht verfügbar"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  const stimme = speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+  if (stimme) u.voice = stimme;
+  speechSynthesis.speak(u);
+}
+function tagName(iso) {
+  const d = new Date(iso), heute = new Date();
+  const gestern = new Date(); gestern.setDate(heute.getDate() - 1);
+  if (d.toDateString() === heute.toDateString()) return "Heute";
+  if (d.toDateString() === gestern.toDateString()) return "Gestern";
+  return d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+}
+function datum(iso) {
+  return new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/* ================= Navigation (Hash, damit Zurück funktioniert) ================= */
+const SEITEN = ["heute", "pruefen", "fehler", "ueben", "einstellungen"];
+function zeigeSeite() {
+  const name = SEITEN.includes(location.hash.slice(1)) ? location.hash.slice(1) : "heute";
+  document.querySelectorAll(".nav-link").forEach((a) =>
+    a.dataset.seite === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".seite").forEach((s) => (s.hidden = s.id !== name));
+  if (name === "heute") ladeHeute();
+  if (name === "fehler") ladeStatistik();
+  if (name === "ueben") uebenVorbereiten();
+  if (name === "einstellungen") ladeEinstellungen();
+  if (name === "pruefen" && matchMedia("(hover: hover)").matches) $("eingabe").focus();
+  document.querySelector("main").scrollTop = 0; window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", zeigeSeite);
+
+/* ================= Prüfen ================= */
+let original = "", ergebnisText = "", laeuft = false;
+
+function modus() { return document.querySelector('input[name="modus"]:checked').value; }
+function modusInfo() { $("modusInfo").textContent = MODI[modus()].info; }
+document.querySelectorAll('input[name="modus"]').forEach((r) => r.addEventListener("change", () => {
+  localStorage.setItem("vd-modus", modus()); modusInfo();
+}));
+const gemerkt = localStorage.getItem("vd-modus");
+if (gemerkt && MODI[gemerkt]) document.querySelector(`input[name="modus"][value="${gemerkt}"]`).checked = true;
+modusInfo();
+
+function zaehlen() {
+  const t = $("eingabe").value;
+  const w = (t.trim().match(/\S+/g) || []).length;
+  $("zaehler").textContent = `${w} ${w === 1 ? "Wort" : "Wörter"} · ${t.length.toLocaleString("de-DE")} Zeichen`;
+}
+$("eingabe").addEventListener("input", zaehlen);
+$("eingabe").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); pruefen(); }
+});
+$("leeren").addEventListener("click", () => {
+  $("eingabe").value = ""; zaehlen(); $("ergebnisBereich").hidden = true; $("meldung").hidden = true; $("eingabe").focus();
+});
+$("pruefenKnopf").addEventListener("click", pruefen);
+$("vorlesen").addEventListener("click", () => {
+  if (speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+  vorlesen(ergebnisText, modus() === "uebersetzen" && !/[äöüß]/i.test(ergebnisText) ? "en-US" : "de-DE");
+});
+
+function setzeLaden(an) {
+  laeuft = an;
+  const k = $("pruefenKnopf");
+  k.disabled = an;
+  k.replaceChildren(an ? el("span", "spinner") : icon("sparkle"), el("span", "", an ? MODI[modus()].laeuft : "Prüfen"));
+  $("ladeBereich").hidden = !an;
+  $("ladeText").textContent = MODI[modus()].laeuft;
+  if (an) $("ergebnisBereich").hidden = true;
+}
+
+async function pruefen() {
+  if (laeuft) return;
+  const text = $("eingabe").value.trim();
+  $("meldung").hidden = true;
+  if (!text) { zeigeMeldung("Füge zuerst einen Text ein."); $("eingabe").focus(); return; }
+  const m = modus();
+  setzeLaden(true);
+  try {
+    const d = await api("/api/check", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, mode: m }),
+    });
+    original = text; ergebnisText = d.result;
+    zeigeErgebnis(d.fehler, m);
+  } catch (e) {
+    zeigeMeldung(e.message === "Failed to fetch" ? "Der lokale Server läuft nicht. Starte DeFiX neu." : e.message);
+  } finally {
+    setzeLaden(false);
+  }
+}
+function zeigeMeldung(t) { $("meldungText").textContent = t; $("meldung").hidden = false; }
+
+let ansicht = "ergebnis";
+function zeigeErgebnis(fehler, m) {
+  // Bei „Korrigieren“ sind die Änderungen am interessantesten
+  ansicht = m === "grammar" && original !== ergebnisText ? "aenderungen" : "ergebnis";
+  renderText();
+  setzeKopieren(false);
+
+  zeigeFehlerliste(fehler);
+  $("ergebnisBereich").hidden = false;
+}
+
+// Reihenfolge, wenn zwei Fehlerarten gleich oft vorkommen
+const REIHENFOLGE = ["Artikel", "Kasus", "Präposition", "Verbform", "Adjektivendung", "Wortstellung",
+  "Rechtschreibung", GROSS_KLEIN, "Zeichensetzung", "Wortwahl"];
+const rang = (k) => (REIHENFOLGE.indexOf(k) + 1) || 99;
+const anzahlText = (n, eins, viele) => (n === 1 ? "1 " + eins : n + " " + viele);
+
+function zeigeFehlerliste(fehler) {
+  const box = $("fehlerUebersicht"); box.replaceChildren();
+  const echte = fehler.filter((f) => f.kategorie !== "Stil");
+  const stil = fehler.filter((f) => f.kategorie === "Stil");
+
+  const kopf = el("div", "zeile-kopf");
+  if (!echte.length) {
+    const ok = el("span", "chip gut"); ok.append(icon("check"), "Keine Fehler gefunden"); kopf.append(ok);
+  } else {
+    kopf.append(el("h2", "", anzahlText(echte.length, "Fehler", "Fehler")));
+    kopf.append(el("span", "unter", "gespeichert in „Meine Fehler“"));
+  }
+  box.append(kopf);
+
+  // Nach Fehlerart gruppieren: häufigste Art zuerst
+  const gruppen = new Map();
+  echte.forEach((f) => { if (!gruppen.has(f.kategorie)) gruppen.set(f.kategorie, []); gruppen.get(f.kategorie).push(f); });
+  [...gruppen].sort((a, b) => b[1].length - a[1].length || rang(a[0]) - rang(b[0])).forEach(([kat, liste]) => {
+    const g = el("section", "gruppe");
+    const gk = el("div", "gruppe-kopf"); gk.append(el("h2", "", kat), el("span", "anzahl", liste.length));
+    g.append(gk);
+    liste.forEach((f) => g.append(eintrag(f)));
+    box.append(g);
+  });
+
+  // Stil-Hinweise sind keine Fehler: eingeklappt am Ende
+  if (stil.length) {
+    const d = el("details", "stil");
+    const sum = el("summary"); sum.append(el("span", "", anzahlText(stil.length, "Stil-Hinweis", "Stil-Hinweise")));
+    d.append(sum);
+    stil.forEach((f) => d.append(eintrag(f)));
+    box.append(d);
+  }
+}
+
+function renderText() {
+  $("tabErgebnis").setAttribute("aria-selected", ansicht === "ergebnis");
+  $("tabAenderungen").setAttribute("aria-selected", ansicht === "aenderungen");
+  const box = $("ergebnis");
+  if (ansicht === "ergebnis") { box.textContent = ergebnisText; return; }
+  const teile = vergleich(original, ergebnisText, EINST.gross_klein_ignorieren);
+  if (!teile) { box.textContent = "Der Text ist zu lang für die Änderungsansicht."; return; }
+  box.replaceChildren(...teile.map(([typ, t]) => typ === 0 ? document.createTextNode(t) : el(typ < 0 ? "del" : "ins", "", t)));
+  if (original === ergebnisText) box.append(el("p", "unter", "Keine Änderungen."));
+}
+$("tabErgebnis").addEventListener("click", () => { ansicht = "ergebnis"; renderText(); });
+$("tabAenderungen").addEventListener("click", () => { ansicht = "aenderungen"; renderText(); });
+
+function setzeKopieren(fertig) {
+  $("kopieren").replaceChildren(icon(fertig ? "check" : "copy"), el("span", "", fertig ? "Kopiert" : "Kopieren"));
+}
+$("kopieren").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(ergebnisText); }
+  catch {
+    const t = Object.assign(document.createElement("textarea"), { value: ergebnisText });
+    document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  setzeKopieren(true); toast("In die Zwischenablage kopiert");
+  setTimeout(() => setzeKopieren(false), 2000);
+});
+$("uebernehmen").addEventListener("click", () => {
+  $("eingabe").value = ergebnisText; zaehlen(); $("eingabe").focus(); toast("Ins Eingabefeld übernommen");
+});
+
+/* Wortgenauer Vergleich (LCS). Gibt [[typ, text], …] zurück: 0 gleich, -1 entfernt, 1 neu.
+   ohneGross: Wörter, die sich nur in Groß-/Kleinschreibung unterscheiden, gelten als gleich. */
+function vergleich(a, b, ohneGross = false) {
+  // Leerzeichen hängen am Wort davor und zählen nicht als Änderung
+  const re = /(?:[\p{L}\p{N}]+|[^\s\p{L}\p{N}])\s*/gu;
+  const x = a.match(re) || [], y = b.match(re) || [];
+  const k = (t) => (ohneGross ? t.trimEnd().toLowerCase() : t.trimEnd());
+  const xk = x.map(k), yk = y.map(k);
+  const n = x.length, m = y.length;
+  if (n * m > 4_000_000) return null;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = xk[i] === yk[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const raus = [];
+  let weg = "", neu = "";
+  // Zusammenhängende Änderung: erst alles Gestrichene, dann alles Neue; Leerzeichen nicht mit unterstreichen
+  const abschliessen = () => {
+    if (weg) {
+      const davor = raus.length ? raus[raus.length - 1][1] : " ";
+      if (!/\s$/.test(davor) && /^[\p{L}\p{N}]/u.test(weg)) raus.push([0, " "]);
+      raus.push([-1, weg.trimEnd()]);
+      if (neu ? /^[\p{L}\p{N}]/u.test(neu) : /\s$/.test(weg)) raus.push([0, " "]);
+    }
+    if (neu) { const t = neu.trimEnd(); raus.push([1, t]); if (neu.length > t.length) raus.push([0, neu.slice(t.length)]); }
+    weg = neu = "";
+  };
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && xk[i] === yk[j]) { abschliessen(); raus.push([0, y[j]]); i++; j++; }
+    else if (j >= m || (i < n && dp[i + 1][j] >= dp[i][j + 1])) weg += x[i++];
+    else neu += y[j++];
+  }
+  abschliessen();
+  return raus;
+}
+
+/* ================= Meine Fehler ================= */
+let filter = null, letzteDaten = [];
+
+async function ladeStatistik() {
+  let d;
+  try { d = await api("/api/stats" + (filter ? "?kategorie=" + encodeURIComponent(filter) : "")); }
+  catch (e) { toast(e.message); return; }
+
+  const leer = d.gesamt_fehler === 0 && d.gesamt_pruefungen === 0;
+  $("fehlerLeer").hidden = !leer;
+  $("fehlerInhalt").hidden = leer;
+  if (leer) return;
+
+  const quote = d.pruefungen_30 ? (d.fehler_30 / d.pruefungen_30).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "–";
+  const kpis = [
+    [d.pruefungen_30, "Prüfungen (30 Tage)"],
+    [d.fehler_30, "Fehler (30 Tage)"],
+    [quote, "Fehler pro Prüfung"],
+    [d.geuebt ? `${d.geuebt_richtig}/${d.geuebt}` : "0", "Übungen richtig"],
+  ];
+  $("kpis").replaceChildren(...kpis.map(([w, n]) => {
+    const k = el("div", "kpi"); k.append(el("div", "wert", w), el("div", "name", n)); return k;
+  }));
+
+  const top = d.kategorien[0];
+  const eins = $("einsicht");
+  if (top) {
+    eins.replaceChildren("Am häufigsten: ", el("b", "", top.kategorie),
+      ` – ${top.gesamt} von ${d.gesamt_fehler} Fehlern insgesamt.`);
+    const schnitt = (t) => {
+      const p = t.reduce((x, v) => x + v.pruefungen, 0);
+      return p >= 3 ? t.reduce((x, v) => x + v.fehler, 0) / p : null;   // unter 3 Prüfungen nicht aussagekräftig
+    };
+    const neu = schnitt(d.verlauf.slice(-7)), alt = schnitt(d.verlauf.slice(0, -7));
+    if (!filter && neu !== null && alt !== null) {
+      const z = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      eins.append(el("br"), "Letzte 7 Tage: ", el("b", "", z(neu) + " Fehler pro Prüfung"), `, davor ${z(alt)}.`);
+    }
+  } else eins.textContent = "Bisher keine Fehler gefunden. Weiter so!";
+
+  zeichneDiagramm(d.verlauf);
+
+  const kat = $("kategorien"); kat.replaceChildren();
+  const max = Math.max(1, ...d.kategorien.map((k) => k.gesamt));
+  if (!d.kategorien.length) kat.append(el("p", "unter", "Noch keine Daten."));
+  d.kategorien.forEach((k) => {
+    const b = el("button", "kat");
+    b.setAttribute("aria-pressed", filter === k.kategorie);
+    b.setAttribute("aria-label", `${k.kategorie}: ${k.gesamt} Fehler${filter === k.kategorie ? ", Filter aktiv" : ""}`);
+    const bar = el("span", "bar"); const f = el("span"); f.style.width = (k.gesamt / max) * 100 + "%"; bar.append(f);
+    b.append(el("span", "name", k.kategorie), bar, el("span", "zahl", k.gesamt));
+    b.addEventListener("click", () => { filter = filter === k.kategorie ? null : k.kategorie; ladeStatistik(); });
+    kat.append(b);
+  });
+
+  const w = $("wiederholt"); w.replaceChildren();
+  if (!d.wiederholt.length) w.append(el("p", "unter", "Noch keine wiederholten Fehler. Sehr gut!"));
+  d.wiederholt.slice(0, 6).forEach((f) => {
+    const z = el("div", "wied-zeile");
+    z.append(paar(f), el("span", "anzahl-badge", f.anzahl + "×"));
+    w.append(z);
+  });
+  if (d.wiederholt.length) {
+    const btn = el("a", "knopf akzent klein"); btn.href = "#ueben"; btn.style.marginTop = "var(--s4)";
+    btn.append(icon("cap"), "Diese Fehler üben");
+    w.append(btn);
+  }
+
+  $("letzteTitel").textContent = filter ? "Letzte Fehler: " + filter : "Letzte Fehler";
+  $("alleZeigen").hidden = !filter;
+  letzteDaten = d.letzte;
+  zeigeLetzte();
+}
+
+function zeigeLetzte() {
+  const q = $("suche").value.trim().toLowerCase();
+  const liste = $("letzte"); liste.replaceChildren();
+  const daten = q ? letzteDaten.filter((f) =>
+    [f.falsch, f.richtig, f.regel, f.kategorie].some((s) => s.toLowerCase().includes(q))) : letzteDaten;
+  if (!daten.length) { liste.append(el("p", "unter", q ? "Nichts gefunden." : "Hier ist noch nichts.")); return; }
+  let letzterTag = null;
+  daten.forEach((f) => {
+    const tag = tagName(f.zeit);
+    if (tag !== letzterTag) { liste.append(el("div", "tag-kopf", tag)); letzterTag = tag; }
+    const weg = el("button", "knopf leise klein");
+    weg.append(icon("trash"), "War kein Fehler");
+    weg.title = "Diesen Eintrag entfernen";
+    weg.addEventListener("click", async () => {
+      await api("/api/fehler/" + f.id, { method: "DELETE" });
+      toast("Eintrag entfernt"); ladeStatistik();
+    });
+    liste.append(eintrag(f, [el("span", "", f.kategorie), weg]));
+  });
+}
+$("suche").addEventListener("input", zeigeLetzte);
+$("alleZeigen").addEventListener("click", () => { filter = null; ladeStatistik(); });
+
+let letzterVerlauf = null, groesseTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(groesseTimer);
+  groesseTimer = setTimeout(() => { if (letzterVerlauf && !$("fehler").hidden) zeichneDiagramm(letzterVerlauf); }, 150);
+});
+function zeichneDiagramm(verlauf) {
+  const box = $("diagramm");
+  letzterVerlauf = verlauf;
+  const B = Math.max(280, box.clientWidth || 600), H = 170, unten = 22, oben = 8, links = 24;
+  const max = Math.max(3, ...verlauf.map((v) => v.fehler));
+  const schritt = Math.ceil(max / 3);
+  const ymax = schritt * 3;
+  const plotH = H - unten - oben, plotB = B - links;
+  const sp = plotB / verlauf.length, bw = Math.max(4, sp - 2);   // 2px Abstand zwischen Balken
+  const y = (v) => oben + plotH - (v / ymax) * plotH;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${B} ${H}`); svg.style.height = H + "px";
+  svg.setAttribute("role", "img");
+  const summe = verlauf.reduce((s, v) => s + v.fehler, 0);
+  svg.setAttribute("aria-label", `Balkendiagramm: ${summe} Fehler in den letzten 30 Tagen. Details in der Tabelle darunter.`);
+  const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+  for (let i = 0; i <= 3; i++) {
+    const v = i * schritt;
+    svg.append(mk("line", { x1: links, x2: B, y1: y(v), y2: y(v), class: "gitter" }));
+    const t = mk("text", { x: links - 6, y: y(v) + 4, "text-anchor": "end", class: "achse" }); t.textContent = v; svg.append(t);
+  }
+  const tip = el("div", "tooltip");
+  verlauf.forEach((v, i) => {
+    const x = links + i * sp + (sp - bw) / 2;
+    const hit = mk("rect", { x: links + i * sp, y: oben, width: sp, height: plotH, class: "treffer" });
+    svg.append(hit);
+    let bar = null;
+    if (v.fehler > 0) {
+      const top = y(v.fehler), r = Math.min(4, bw / 2, (oben + plotH - top));
+      const base = oben + plotH;
+      bar = mk("path", {
+        class: "balken",
+        d: `M${x},${base} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${base} Z`,
+      });
+      svg.append(bar);
+    }
+    hit.addEventListener("mouseenter", () => {
+      const tag = new Date(v.tag).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+      tip.textContent = `${tag}: ${v.fehler} Fehler, ${v.pruefungen} ${v.pruefungen === 1 ? "Prüfung" : "Prüfungen"}`;
+      const rect = svg.getBoundingClientRect();
+      tip.style.left = ((links + i * sp + sp / 2) / B) * rect.width + "px";
+      tip.style.top = (v.fehler ? (y(v.fehler) / H) * rect.height : (oben + plotH) / H * rect.height) - 6 + "px";
+      const halb = tip.offsetWidth / 2;
+      tip.style.left = Math.min(Math.max(parseFloat(tip.style.left), halb), rect.width - halb) + "px";
+      tip.classList.add("sichtbar");
+      if (bar) bar.classList.add("aktiv");
+    });
+    hit.addEventListener("mouseleave", () => { tip.classList.remove("sichtbar"); if (bar) bar.classList.remove("aktiv"); });
+  });
+  // x-Achse: erster, mittlerer, letzter Tag
+  [0, Math.floor(verlauf.length / 2), verlauf.length - 1].forEach((i, idx) => {
+    const t = mk("text", { x: links + i * sp + sp / 2, y: H - 4, "text-anchor": idx === 0 ? "start" : idx === 2 ? "end" : "middle", class: "achse" });
+    t.textContent = idx === 2 ? "heute" : new Date(verlauf[i].tag).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+    svg.append(t);
+  });
+
+  // Tabelle für Screenreader
+  const tab = el("table", "sr");
+  const kopf = el("tr"); kopf.append(el("th", "", "Tag"), el("th", "", "Fehler"), el("th", "", "Prüfungen")); tab.append(kopf);
+  verlauf.forEach((v) => { const r = el("tr"); r.append(el("td", "", v.tag), el("td", "", v.fehler), el("td", "", v.pruefungen)); tab.append(r); });
+
+  box.replaceChildren(svg, tip, tab);
+}
+
+/* ================= Heute ================= */
+async function ladeHeute() {
+  const std = new Date().getHours();
+  $("gruss").textContent = std < 11 ? "Guten Morgen" : std < 18 ? "Guten Tag" : "Guten Abend";
+  let d;
+  try { d = await api("/api/heute"); } catch (e) { toast(e.message); return; }
+  const kpi = (wert, name, zusatz) => {
+    const k = el("div", "kpi");
+    const w = el("div", "wert", wert); if (zusatz) w.append(el("span", "zusatz", zusatz));
+    k.append(w, el("div", "name", name)); return k;
+  };
+  $("dran").hidden = !d.faellig;
+  $("dranTitel").textContent = d.faellig === 1 ? "1 Fehler ist heute dran" : `${d.faellig} Fehler sind heute dran`;
+  $("heuteKpis").replaceChildren(
+    kpi(d.fehler_heute, "Fehler heute"),
+    kpi(d.pruefungen_heute, "Prüfungen heute", d.geuebt_heute ? `${d.geuebt_heute} geübt` : null),
+    kpi(d.serie, d.serie === 1 ? "Tag am Stück aktiv" : "Tage am Stück aktiv"),
+  );
+  // Wochenvergleich
+  const v = $("wocheVergleich"); v.replaceChildren();
+  v.append(el("b", "", `${d.woche} ${d.woche === 1 ? "Fehler" : "Fehler"}`), " seit Montag");
+  if (d.vorwoche) {
+    const diff = d.woche - d.vorwoche;
+    v.append(" · Vorwoche ", String(d.vorwoche), " ");
+    if (diff < 0) v.append(el("span", "besser", `(${diff})`));
+    else if (diff > 0) v.append(el("span", "schlechter", `(+${diff})`));
+  }
+  const arten = $("wocheArten"); arten.replaceChildren();
+  const max = Math.max(1, ...d.top_arten.map((a) => a.anzahl));
+  if (!d.top_arten.length) arten.append(el("p", "unter", "Diese Woche noch keine Fehler. Weiter so!"));
+  d.top_arten.forEach((a) => {
+    const z = el("div", "kat"); z.style.cursor = "default";
+    const bar = el("div", "bar"); const sp = el("span"); sp.style.width = (a.anzahl / max) * 100 + "%"; bar.append(sp);
+    z.append(el("span", "name", a.kategorie), bar, el("span", "zahl", a.anzahl));
+    arten.append(z);
+  });
+  const liste = $("wocheFehler"); liste.replaceChildren();
+  if (!d.top_fehler.length) liste.append(el("p", "unter", "Noch keine Fehler diese Woche."));
+  d.top_fehler.forEach((f) => liste.append(eintrag(f, [el("span", "anzahl-badge", `${f.anzahl}×`)])));
+  const ub = $("wocheUeben"); ub.hidden = !d.top_fehler.length;
+  ub.onclick = () => uebenMit(d.top_fehler);
+}
+
+/* ================= Üben ================= */
+let quiz = [], pos = 0, punkte = 0, beantwortet = false, falscheListe = [];
+let vorgemerkt = null;  // Fehler, die direkt geübt werden sollen („Das üben“, „Diese üben“)
+
+function uebenMit(liste) {
+  vorgemerkt = liste.map((f) => ({ falsch: f.falsch, richtig: f.richtig, kategorie: f.kategorie, regel: f.regel }));
+  if (location.hash === "#ueben") uebenVorbereiten(); else location.hash = "#ueben";
+}
+
+async function uebenVorbereiten() {
+  if (vorgemerkt) {
+    quiz = vorgemerkt; vorgemerkt = null;
+    pos = 0; punkte = 0; falscheListe = [];
+    zeigeUeben("uebenQuiz"); zeigeFrage();
+    return;
+  }
+  if (direktStart) {
+    direktStart = false; $("uebKategorie").value = ""; $("uebAnzahl").value = "10";
+    try { await uebungStarten(); return; } catch (e) { toast(e.message); }
+  }
+  zeigeUeben("uebenStart");
+  try {
+    const d = await api("/api/stats");
+    const sel = $("uebKategorie"); const wert = sel.value;
+    sel.replaceChildren(new Option("Alle Fehlerarten", ""));
+    d.kategorien.filter((k) => k.kategorie !== "Stil").forEach((k) => sel.append(new Option(`${k.kategorie} (${k.gesamt})`, k.kategorie)));
+    sel.value = wert;
+    if (!d.kategorien.some((k) => k.kategorie !== "Stil")) zeigeUeben("uebenLeer");
+    $("uebTitel").textContent = "Bereit für eine Runde?";
+    let info = d.geuebt ? `Bisher ${d.geuebt} Aufgaben geübt, davon ${d.geuebt_richtig} richtig.` : "";
+    try { const h = await api("/api/heute"); if (h.faellig) $("uebTitel").textContent = h.faellig === 1 ? "1 Fehler ist heute dran" : `${h.faellig} Fehler sind heute dran`; } catch { /* egal */ }
+    $("uebStartInfo").textContent = info;
+  } catch (e) { toast(e.message); }
+}
+function zeigeUeben(id) {
+  ["uebenStart", "uebenQuiz", "uebenEnde", "uebenLeer"].forEach((x) => ($(x).hidden = x !== id));
+}
+async function uebungStarten() {
+  const q = new URLSearchParams({ anzahl: $("uebAnzahl").value });
+  if ($("uebKategorie").value) q.set("kategorie", $("uebKategorie").value);
+  quiz = await api("/api/ueben?" + q);
+  if (!quiz.length) { zeigeUeben("uebenLeer"); return; }
+  pos = 0; punkte = 0; falscheListe = [];
+  zeigeUeben("uebenQuiz");
+  zeigeFrage();
+}
+$("uebStarten").addEventListener("click", uebungStarten);
+// „Jetzt üben“ auf der Startseite: ohne Umweg direkt in die erste Frage
+let direktStart = false;
+$("dranUeben").addEventListener("click", () => { direktStart = true; location.hash = "#ueben"; });
+$("endeNochmal").addEventListener("click", uebungStarten);
+$("endeZurueck").addEventListener("click", uebenVorbereiten);
+
+function zeigeFrage() {
+  const f = quiz[pos];
+  beantwortet = false;
+  $("quizPos").textContent = `${pos + 1} von ${quiz.length}`;
+  $("quizBalken").style.width = (pos / quiz.length) * 100 + "%";
+  $("quizKat").textContent = f.kategorie;
+  $("quizFalsch").textContent = f.falsch;
+  $("quizHinweisText").textContent = f.regel;
+  $("quizHinweis").hidden = true;
+  $("quizFeedback").hidden = true;
+  $("quizHinweisKnopf").hidden = false;
+  $("quizWeissNicht").hidden = false;
+  const a = $("quizAntwort"); a.value = f.falsch; a.disabled = false;
+  a.focus(); a.select();
+  $("quizPruefen").replaceChildren("Prüfen", icon("arrow"));
+}
+function normal(s) {
+  return s.normalize("NFC").replace(/[„“”"]/g, '"').replace(/[‚‘’']/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
+}
+async function beantworten(weissNicht) {
+  if (beantwortet) { weiter(); return; }
+  const f = quiz[pos];
+  const antwort = $("quizAntwort").value;
+  const korrekt = !weissNicht && normal(antwort) === normal(f.richtig);
+  beantwortet = true;
+  if (korrekt) punkte++; else falscheListe.push(f);
+  const fb = $("quizFeedback");
+  fb.className = "feedback " + (korrekt ? "gut" : "schlecht");
+  const titel = el("div", "titel"); titel.append(icon(korrekt ? "check" : "x", "ic"), korrekt ? "Richtig!" : "Noch nicht ganz");
+  fb.replaceChildren(titel);
+  if (!korrekt) {
+    const p = el("p"); p.append("Richtig ist: ", el("b", "", f.richtig));
+    fb.append(p);
+  }
+  fb.append(el("p", "regel", f.regel));
+  fb.hidden = false;
+  $("quizHinweis").hidden = true;
+  $("quizHinweisKnopf").hidden = true;
+  $("quizWeissNicht").hidden = true;
+  $("quizAntwort").disabled = true;
+  $("quizPruefen").replaceChildren(pos + 1 < quiz.length ? "Weiter" : "Ergebnis", icon("arrow"));
+  $("quizPruefen").focus();
+  api("/api/ueben", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ falsch: f.falsch, richtig: f.richtig, korrekt }),
+  }).catch(() => {});
+}
+function weiter() {
+  pos++;
+  if (pos < quiz.length) { zeigeFrage(); return; }
+  $("quizBalken").style.width = "100%";
+  $("endeZahl").textContent = `${punkte}/${quiz.length}`;
+  const anteil = punkte / quiz.length;
+  $("endeText").textContent = anteil === 1 ? "Perfekt! Alles richtig." :
+    anteil >= .7 ? "Sehr gut! Nur noch wenige Stellen." : anteil >= .4 ? "Guter Anfang. Übung macht den Meister." : "Dranbleiben – genau diese Fehler lohnt es sich zu üben.";
+  const liste = $("endeListe"); liste.replaceChildren();
+  if (falscheListe.length) {
+    liste.append(el("h2", "", "Wiederholen"));
+    falscheListe.forEach((f) => liste.append(eintrag(f)));
+  }
+  zeigeUeben("uebenEnde");
+}
+$("quizPruefen").addEventListener("click", () => beantworten(false));
+$("quizWeissNicht").addEventListener("click", () => beantworten(true));
+$("quizHinweisKnopf").addEventListener("click", () => { $("quizHinweis").hidden = false; $("quizAntwort").focus(); });
+$("quizAntwort").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); beantworten(false); } });
+
+/* ================= Einstellungen ================= */
+function setzeThema(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("vd-theme", t);
+}
+document.querySelectorAll('input[name="thema"]').forEach((r) => {
+  r.checked = r.value === (localStorage.getItem("vd-theme") || "system");
+  r.addEventListener("change", () => setzeThema(r.value));
+});
+
+async function ladeEinstellungen() {
+  let s;
+  try { s = await api("/api/settings"); } catch (e) { toast(e.message); return; }
+  const sel = $("modell");
+  sel.replaceChildren(...s.modelle.map((m) => new Option(m, m)), new Option("Anderes Modell …", "__eigen"));
+  if (s.modelle.includes(s.model)) { sel.value = s.model; $("modellEigen").hidden = true; }
+  else { sel.value = "__eigen"; $("modellEigen").hidden = false; $("modellEigen").value = s.model; }
+  $("standardModus").value = s.default_mode;
+  $("grossKlein").checked = !!s.gross_klein_ignorieren;
+  $("woerterbuch").value = (s.woerterbuch || []).join("\n");
+  $("datenOrdner").value = s.daten_ordner || "";
+  $("datenPfad").textContent = (s.ordner_fehler ? s.ordner_fehler + " · " : "") + "Aktuell: " + (s.daten_pfad || "");
+  $("datenPfad").style.color = s.ordner_fehler ? "var(--wrong)" : "";
+  const ko = s.kosten || {};
+  const usd = ko.usd || 0;
+  $("kostenWert").textContent = usd > 0 && usd < 0.01 ? "unter 0,01 $" :
+    "ca. " + usd.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $";
+  $("kostenInfo").textContent = `${ko.anfragen || 0} Anfragen` + (ko.unbekannt && ko.unbekannt.length ? ` · ohne Preis: ${ko.unbekannt.join(", ")}` : "");
+  EINST = s;
+  const k = $("keyStatus");
+  k.className = "status-badge " + (s.api_key ? "gut" : "schlecht");
+  k.replaceChildren(icon(s.api_key ? "check" : "alert"), s.api_key ? "Eingerichtet" : "Fehlt noch");
+}
+$("modell").addEventListener("change", () => {
+  $("modellEigen").hidden = $("modell").value !== "__eigen";
+  if (!$("modellEigen").hidden) $("modellEigen").focus();
+});
+$("speichern").addEventListener("click", async () => {
+  const model = $("modell").value === "__eigen" ? $("modellEigen").value.trim() : $("modell").value;
+  if (!model) { $("modellEigen").focus(); return; }
+  try {
+    const antwort = await api("/api/settings", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model, default_mode: $("standardModus").value, gross_klein_ignorieren: $("grossKlein").checked,
+        woerterbuch: $("woerterbuch").value.split("\n").map((w) => w.trim()).filter(Boolean),
+        daten_ordner: $("datenOrdner").value.trim(),
+      }),
+    });
+    EINST.gross_klein_ignorieren = $("grossKlein").checked;
+    toast(antwort.meldung || "Einstellungen gespeichert");
+    ladeEinstellungen();
+  } catch (e) { toast(e.message); }
+});
+
+zaehlen();
+zeigeSeite();
+api("/api/settings").then((s) => { EINST = s; }).catch(() => {});
+</script>
+</body>
+</html>
